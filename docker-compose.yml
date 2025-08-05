@@ -1,0 +1,49 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: recipe-vision-app
+    ports:
+      - "4000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - HOST=0.0.0.0
+      - MONGODB_URI=mongodb://mongo:27017/recipe-vision
+      - API_RATE_LIMIT_MAX=100
+      - API_RATE_LIMIT_WINDOW=900000
+      - CORS_ORIGIN=http://localhost:4000
+      - UPLOAD_MAX_FILE_SIZE=10485760
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=llava:7b
+      - OLLAMA_TIMEOUT=30000
+      - LOG_LEVEL=info
+      - LOG_PRETTY=true
+      - SWAGGER_ENABLED=true
+      - SWAGGER_ROUTE_PREFIX=/docs
+      - HEALTH_CHECK_TIMEOUT=5000
+    depends_on:
+      - mongo
+      - ollama
+
+  mongo:
+    image: mongo:7
+    container_name: recipe-vision-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: recipe-vision-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: ["/bin/sh", "-c", "ollama serve"]
+
+volumes:
+  mongo_data:
+  ollama_data:
